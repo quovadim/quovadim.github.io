@@ -1,0 +1,159 @@
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+:root {
+  --bg:       #faf7f2;
+  --text:     #1a0f00;
+  --dim:      #6b4c1e;
+  --hi:       #8b2500;
+  --border:   #a0743a;
+  --link:     #7a2800;
+  --link-hover: #3d0f00;
+  --accent:   #d4a24a;
+}
+
+html, body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Courier New', Courier, monospace;
+  font-size: 15px;
+  line-height: 1.7;
+}
+
+#root {
+  display: flex;
+  justify-content: center;
+  padding: 48px 20px 80px;
+}
+
+#terminal {
+  width: 100%;
+  max-width: 660px;
+  display: flex;
+  flex-direction: column;
+  gap: 36px;
+}
+
+/* ── ASCII header ── */
+.header-art {
+  color: var(--border);
+  font-size: 12px;
+  line-height: 1.35;
+  overflow-x: auto;
+}
+
+
+/* ── Nav ── */
+.nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  border-top: 1px dashed var(--border);
+  border-bottom: 1px dashed var(--border);
+  padding: 8px 0;
+}
+
+.nav a {
+  color: var(--link);
+  text-decoration: none;
+  transition: color 0.1s;
+}
+
+.nav a:hover {
+  color: var(--link-hover);
+}
+
+/* ── Sections ── */
+.section {
+  border-left: 2px solid var(--border);
+  padding-left: 16px;
+}
+
+.section-title {
+  color: var(--hi);
+  font-size: 0.82em;
+  letter-spacing: 0.1em;
+  margin-bottom: 10px;
+}
+
+.section-title::after {
+  content: '_';
+  animation: blink 1.1s step-end infinite;
+}
+
+@keyframes blink {
+  50% { opacity: 0; }
+}
+
+.section-body p {
+  margin-top: 8px;
+}
+
+/* ── Inline helpers ── */
+.hi   { color: var(--hi); font-weight: bold; }
+.dim  { color: var(--dim); }
+.small { font-size: 0.85em; }
+
+/* ── Lists ── */
+.list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.list li {
+  display: flex;
+  gap: 10px;
+  align-items: baseline;
+}
+
+.bullet {
+  color: var(--border);
+  flex-shrink: 0;
+}
+
+/* ── Post list ── */
+.post-list li {
+  display: block;
+  margin-bottom: 12px;
+}
+
+.post-list a {
+  color: var(--link);
+  text-decoration: none;
+}
+
+.post-list a:hover {
+  color: var(--link-hover);
+  text-decoration: underline;
+}
+
+/* ── Links general ── */
+a {
+  color: var(--link);
+  text-decoration: none;
+}
+
+a:hover {
+  color: var(--link-hover);
+  text-decoration: underline;
+}
+
+/* ── Footer ── */
+.footer {
+  text-align: center;
+  font-size: 0.8em;
+  color: var(--dim);
+  border-top: 1px dashed var(--border);
+  padding-top: 20px;
+}
+
+/* ── Responsive ── */
+@media (max-width: 480px) {
+  .header-art { font-size: 9px; }
+  html, body { font-size: 13px; }
+}

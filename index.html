@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Vadim Kirilin</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="root">
+    <div id="terminal">
+
+      <pre class="header-art"> _____               _   _           _ _          ___
+|  _  |             | | | |         | (_)        |__ \
+| | | |_   _  ___   | | | | __ _  __| |_ _ __ ___   ) |
+| | | | | | |/ _ \  | | | |/ _` |/ _` | | '_ ` _ \ / /
+\ \/' / |_| | (_) | \ \_/ / (_| | (_| | | | | | | |_|
+ \_/\_\\__,_|\___/   \___/ \__,_|\__,_|_|_| |_| |_(_)</pre>
+
+      <pre class="title-box">
++---------------------------------------+
+| Vadim Kirilin                         |
+| Senior MLE @ Meta                     |
+| London, UK                            |
++---------------------------------------+</pre>
+
+      <nav class="nav">
+        <a href="index.html">[ home ]</a>
+        <a href="blog.html">[ blog ]</a>
+        <a href="mailto:wvadim@gmail.com">[ email ]</a>
+        <a href="https://linkedin.com/in/vadim-kirilin" target="_blank" rel="noopener">[ linkedin ]</a>
+      </nav>
+
+      <div class="section">
+        <div class="section-title">&gt;&gt; ABOUT</div>
+        <div class="section-body">
+          <p>7+ years building production ML systems. Currently working on ads integrity
+at Meta — designing models and auction mechanisms that keep the ads ecosystem
+safe without sacrificing efficiency.</p>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="section-title">&gt;&gt; CURRENT ROLE</div>
+        <div class="section-body">
+          <span class="hi">Meta</span><span class="dim"> — Senior MLE, Ads Integrity</span><br/>
+          <span class="dim small">Nov 2024 – Present &nbsp;·&nbsp; London, UK</span>
+          <p>Ranking and auction mechanism design for ads integrity. Balancing violation
+prevalence reduction against revenue efficiency.</p>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="section-title">&gt;&gt; INTERESTS</div>
+        <div class="section-body">
+          <ul class="list">
+            <li><span class="bullet">~</span> Search &amp; ranking systems</li>
+            <li><span class="bullet">~</span> LLM systems &amp; fine-tuning</li>
+            <li><span class="bullet">~</span> Alignment &amp; safety evaluation</li>
+            <li><span class="bullet">~</span> Auction mechanism design</li>
+            <li><span class="bullet">~</span> Reinforcement learning</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="section-title">&gt;&gt; BLOG</div>
+        <div class="section-body">
+          <ul class="list post-list" id="post-list"></ul>
+          <p><a href="blog.html">[ all posts ]</a></p>
+        </div>
+      </div>
+
+      <div class="footer">
+        <span class="dim">~ vadim kirilin ~</span>
+      </div>
+
+    </div>
+  </div>
+
+  <script src="posts.js"></script>
+  <script>
+    // Show only the 3 most recent posts on the homepage
+    const list = document.getElementById("post-list");
+    POSTS.slice(0, 3).forEach(({ date, title, slug }) => {
+      const li = document.createElement("li");
+      li.innerHTML = `<span class="dim small">${date}</span><br/><a href="blog/${slug}.html">${title}</a>`;
+      list.appendChild(li);
+    });
+  </script>
+</body>
+</html>

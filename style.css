@@ -66,6 +66,26 @@ html, body {
   color: var(--link-hover);
 }
 
+/* ── Theme toggle ── */
+#theme-toggle {
+  position: fixed;
+  top: 16px;
+  right: 20px;
+  background: none;
+  border: none;
+  padding: 0;
+  font: inherit;
+  font-size: 0.85em;
+  color: var(--link);
+  cursor: pointer;
+  transition: color 0.1s;
+  z-index: 100;
+}
+
+#theme-toggle:hover {
+  color: var(--link-hover);
+}
+
 /* ── Sections ── */
 .section {
   border-left: 2px solid var(--border);
@@ -150,6 +170,41 @@ a:hover {
   color: var(--dim);
   border-top: 1px dashed var(--border);
   padding-top: 20px;
+}
+
+/* ── Dark mode (system preference) ── */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg:         #1a0f00;
+    --text:       #e8d5b0;
+    --dim:        #9c7a50;
+    --hi:         #e8874a;
+    --border:     #6b3f0e;
+    --link:       #d4854a;
+    --link-hover: #f5c97a;
+  }
+}
+
+/* ── Dark mode (manual override) ── */
+html[data-theme="dark"] {
+  --bg:         #1a0f00;
+  --text:       #e8d5b0;
+  --dim:        #9c7a50;
+  --hi:         #e8874a;
+  --border:     #6b3f0e;
+  --link:       #d4854a;
+  --link-hover: #f5c97a;
+}
+
+/* ── Light mode (manual override) ── */
+html[data-theme="light"] {
+  --bg:         #faf7f2;
+  --text:       #1a0f00;
+  --dim:        #6b4c1e;
+  --hi:         #8b2500;
+  --border:     #a0743a;
+  --link:       #7a2800;
+  --link-hover: #3d0f00;
 }
 
 /* ── Responsive ── */

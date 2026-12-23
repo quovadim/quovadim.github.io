@@ -14,38 +14,46 @@
   </script>
   <link rel="stylesheet" href="style.css" />
   <script src="theme.js"></script>
+  <script src="original.js"></script>
+  <script src="ink.js"></script>
 </head>
 <body>
   <div id="root">
-    <div id="terminal">
+    <button id="theme-toggle" type="button" onclick="toggleTheme()">
+      <svg viewBox="0 0 66 66" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M22 13C21 19 23 22 17 26C8 31 5 38 6 48C6 58 9 62 20 62C32 63 46 63 53 61C60 59 61 53 60 45C60 35 56 29 49 26C43 22 45 19 44 13" />
+        <path d="M19 12C26 8 41 8 47 12C42 16 25 17 19 12Z" fill="currentColor" />
+        <path d="M8 43C18 39 26 47 36 43S52 41 58 44C60 55 58 60 50 60C38 61 26 61 18 60C8 60 7 52 8 43Z" fill="currentColor" />
+      </svg>
+      <span class="label">spill the ink</span>
+    </button>
+    <main id="page">
 
-      <pre class="header-art"> _____               _   _           _ _          ___
-|  _  |             | | | |         | (_)        |__ \
-| | | |_   _  ___   | | | | __ _  __| |_ _ __ ___   ) |
-| | | | | | |/ _ \  | | | |/ _` |/ _` | | '_ ` _ \ / /
-\ \/' / |_| | (_) | \ \_/ / (_| | (_| | | | | | | |_|
- \_/\_\\__,_|\___/   \___/ \__,_|\__,_|_|_| |_| |_(_)</pre>
+      <header class="masthead" data-write>
+        <h1>Quo Vadim?</h1>
+        <svg class="flourish" viewBox="0 0 860 175" aria-hidden="true"></svg>
+      </header>
 
-      <nav class="nav">
-        <a href="index.html">[ home ]</a>
-        <a href="blog.html">[ blog ]</a>
-        <a href="mailto:wvadim@gmail.com">[ email ]</a>
-        <a href="https://linkedin.com/in/vadim-kirilin" target="_blank" rel="noopener">[ linkedin ]</a>
+      <nav class="nav" data-write>
+        <a href="index.html">home</a>
+        <a href="blog.html" data-mark="ring" aria-current="page">blog</a>
+        <a href="mailto:wvadim@gmail.com">email</a>
+        <a href="https://linkedin.com/in/vadim-kirilin" target="_blank" rel="noopener">linkedin</a>
       </nav>
-      <button id="theme-toggle" onclick="toggleTheme()">[ dark ]</button>
 
-      <div class="section">
-        <div class="section-title">&gt;&gt; ALL POSTS</div>
+      <section class="section" data-write>
+        <h2><span data-mark="under">All posts</span></h2>
         <div class="section-body">
           <ul class="list post-list" id="post-list"></ul>
         </div>
-      </div>
+      </section>
 
-      <div class="footer">
-        <span class="dim">~ vadim kirilin ~</span>
-      </div>
+      <footer class="footer">
+        <svg id="walk" aria-hidden="true"></svg>
+        <p>~ vadim kirilin ~</p>
+      </footer>
 
-    </div>
+    </main>
   </div>
 
   <script src="posts.js"></script>
@@ -53,7 +61,7 @@
     const list = document.getElementById("post-list");
     POSTS.forEach(({ date, title, slug }) => {
       const li = document.createElement("li");
-      li.innerHTML = `<span class="dim small">${date}</span><br/><a href="blog/${slug}.html">${title}</a>`;
+      li.innerHTML = `<span class="small">${date}</span><br/><a href="blog/${slug}.html">${title}</a>`;
       list.appendChild(li);
     });
   </script>

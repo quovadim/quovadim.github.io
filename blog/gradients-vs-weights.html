@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Do I need 315 learning rates? — Vadim Kirilin and Codex</title>
+  <meta name="author" content="Vadim Kirilin" />
+  <meta name="author" content="Codex" />
+  <meta name="description" content="I replaced 315 learning rates with their average and got a better model. Then I tried rescaling Adam’s updates on two 10M-parameter Transformers." />
+  <link rel="canonical" href="https://quovadim.github.io/blog/gradients-vs-weights.html" />
+  <link rel="icon" type="image/svg+xml" href="../favicon.svg" />
+  <link rel="alternate" type="application/rss+xml" title="Quo Vadim? — Vadim Kirilin" href="../feed.xml" />
+  <link rel="author" href="https://quovadim.github.io/" />
+  <meta property="og:site_name" content="Quo Vadim?" />
+  <meta property="og:type" content="article" />
+  <meta property="og:url" content="https://quovadim.github.io/blog/gradients-vs-weights.html" />
+  <meta property="og:title" content="Do I need 315 learning rates? — Vadim Kirilin and Codex" />
+  <meta property="og:description" content="I replaced 315 learning rates with their average and got a better model. Then I tried rescaling Adam’s updates on two 10M-parameter Transformers." />
+  <meta property="og:image" content="https://quovadim.github.io/blog/gradients-vs-weights-preview.png" />
+  <meta property="og:image:type" content="image/png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Do I need 315 learning rates? Vadim Kirilin and Codex compare the seven learning rate multipliers in block 17 at initialisation and step 1,500." />
+  <meta name="twitter:card" content="summary_large_image" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    "@id": "https://quovadim.github.io/blog/gradients-vs-weights.html#article",
+    "url": "https://quovadim.github.io/blog/gradients-vs-weights.html",
+    "mainEntityOfPage": "https://quovadim.github.io/blog/gradients-vs-weights.html",
+    "headline": "Do I need 315 learning rates?",
+    "image": "https://quovadim.github.io/blog/gradients-vs-weights-preview.png",
+    "description": "I replaced 315 learning rates with their average and got a better model. Then I tried rescaling Adam’s updates on two 10M-parameter Transformers.",
+    "datePublished": "2026-12-30",
+    "inLanguage": "en",
+    "author": {
+      "@type": "Person",
+      "@id": "https://quovadim.github.io/#vadim",
+      "name": "Vadim Kirilin",
+      "url": "https://quovadim.github.io/"
+    },
+    "creditText": "Vadim Kirilin and Codex",
+    "isPartOf": {
+      "@id": "https://quovadim.github.io/blog.html#blog"
+    },
+    "citation": "https://proceedings.mlr.press/v306/he26ak.html"
+  }
+  </script>
+  <!-- Google tag (gtag.js) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-C1SEEMV9F4"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-C1SEEMV9F4');
+  </script>
+  <link rel="stylesheet" href="../style.css" />
+  <link rel="stylesheet" href="gradients-vs-weights.css" />
+  <script src="../theme.js"></script>
+  <script src="../original.js"></script>
+  <script src="../ink.js"></script>
+</head>
+<body>
+  <div id="root">
+    <button id="theme-toggle" type="button" onclick="toggleTheme()">
+      <svg viewBox="0 0 66 66" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M22 13C21 19 23 22 17 26C8 31 5 38 6 48C6 58 9 62 20 62C32 63 46 63 53 61C60 59 61 53 60 45C60 35 56 29 49 26C43 22 45 19 44 13" />
+        <path d="M19 12C26 8 41 8 47 12C42 16 25 17 19 12Z" fill="currentColor" />
+        <path d="M8 43C18 39 26 47 36 43S52 41 58 44C60 55 58 60 50 60C38 61 26 61 18 60C8 60 7 52 8 43Z" fill="currentColor" />
+      </svg>
+      <span class="label">spill the ink</span>
+    </button>
+    <main id="page">
+
+      <nav class="nav" data-write>
+        <a href="/">home</a>
+        <a href="../blog.html">blog</a>
+        <a href="mailto:wvadim@gmail.com">email</a>
+        <a href="https://www.linkedin.com/in/vadim-kirilin/" target="_blank" rel="me noopener">linkedin</a>
+        <a href="https://github.com/quovadim" target="_blank" rel="me noopener">github</a>
+      </nav>
+
+      <article>
+        <header data-write>
+          <h1 class="post-title">Do I need <span data-mark="under">315 learning rates?</span></h1>
+          <p class="byline" data-typeset><span>Vadim Kirilin and Codex</span> <time datetime="2026-12-30">30 December 2026</time></p>
+        </header>
+
+        <div class="prose" data-typeset>
+          <p>I recently stumbled upon a paper suggesting that you can look at the weights of an LLM, work out which parts of it are falling behind and give them a higher learning rate.</p>
+
+          <p>I tried it. It worked.</p>
+
+          <p>Which was a bit suspicious, since I could explain over 99% of the variation in learning rates before I’d trained the model at all. I just needed to know which matrices were square.</p>
+
+          <p>So I tried replacing all 315 learning rates in my 45-block model with their average at each step. The model got better on all four seeds.</p>
+
+          <p>In the end I did find a reason to give each matrix a different rate. I let Adam work out the updates first, then made each update the same fraction of its matrix’s norm. On the 45-block model, perplexity fell by <strong>3.49%</strong> compared with plain AdamW at the best of four rates I tried.</p>
+        </div>
+
+        <h2>Can I reproduce the paper?</h2>
+        <div class="prose" data-typeset>
+          <p>In <a href="https://proceedings.mlr.press/v306/he26ak.html">One LR Doesn’t Fit All</a>, Di He and colleagues give each weight matrix a spectral score. It measures how quickly the upper tail of the distribution of squared singular values falls off. The thinner the tail, the higher the rate.</p>
+
+          <p>On their smallest Llama, 60M parameters trained on 1.5B tokens of FineWeb, perplexity went from <a href="https://arxiv.org/pdf/2605.22297#page=6">21.94 to 20.30</a>. Lower perplexity means the model was better at predicting the next token.</p>
+
+          <p>Ok, I have two GPUs, so I’ll have to live with 10M models. Let’s train them on 256M tokens, since 256 is a lucky number. I picked the mix of 80% English prose and 20% Python arbitrarily.</p>
+
+          <p>I also wanted to see if depth mattered. I took a Transformer with 10 blocks of width 256, halved the width and checked how many blocks would fit into the same 10M parameters. Turns out it’s 45.</p>
+
+          <p>Each block has seven hidden matrices, four in attention and three in the feed-forward network. That’s where the 315 comes from.</p>
+
+          <p>Each run lasted 7,800 steps. During the 780-step warmup the base learning rate rose linearly to its peak. Then it followed a cosine down to a tenth of that rate.</p>
+
+          <p>I trained one copy with AdamW at a peak rate of 0.001 everywhere. In the other, each hidden matrix got between 1× and 5× that rate, depending on its score. I recalculated the multipliers before the first update and every 100 steps through step 1,500. The embedding got 5× and normalisation got 1×.</p>
+
+          <p>I used four seeds, each with its own slice of text. For a given seed both copies got the same initial weights and batches.</p>
+
+          <p>The weight rule won eight times out of eight. On the deeper model perplexity went from 28.58 to 26.80. When I wrote the first version of this post, I’d tried exactly one learning rate for AdamW.</p>
+
+          <p>So I tried four. I picked settings on one held-out set, the monitoring text, and reported scores on another, the scoring text. For each seed I chose the peak with the lowest average final monitoring loss on the <em>other three</em> seeds.</p>
+
+          <figure id="sweep" class="measurements">
+            <figcaption>Final perplexity after 7,800 updates</figcaption>
+            <table>
+              <thead><tr><th scope="col">Peak rate</th><th scope="col">10 blocks</th><th scope="col">45 blocks</th></tr></thead>
+              <tbody>
+                <tr><th scope="row">0.001</th><td>25.67</td><td>28.58</td></tr>
+                <tr><th scope="row">0.002</th><td>24.79</td><td>27.29</td></tr>
+                <tr><th scope="row">0.003</th><td>24.60</td><td><strong>27.02</strong></td></tr>
+                <tr><th scope="row">0.005</th><td><strong>24.43</strong></td><td>27.20</td></tr>
+              </tbody>
+              <tbody>
+                <tr><th scope="row">Weight rule</th><td>24.43</td><td>26.80</td></tr>
+              </tbody>
+            </table>
+            <p class="note">Four seeds per row. Bold marks the peak I picked for plain AdamW. All scores use the separate scoring text. I kept the unrounded losses for calculating percentages.</p>
+          </figure>
+
+          <p>All four seeds gave me the same choice at each depth. At 10 blocks the weight rule was 0.02% worse than AdamW at 0.005, hence the two 24.43s. At 45 blocks it beat AdamW at 0.003 on all four seeds, by 0.81% overall. The paired standard deviations were 0.56 and 0.44 percentage points respectively.</p>
+
+          <p>The authors <a href="https://arxiv.org/pdf/2605.22297#page=8">tried 0.005 everywhere</a> on their 60M model and got a perplexity of 68.28. The data and training setup also differ. I wouldn’t copy 0.005 into a bigger run.</p>
+        </div>
+
+        <h2>Square or rectangular?</h2>
+        <div class="prose" data-typeset>
+          <p>In block 17 of my deeper model, the key matrix got 1.32× the base rate. The up projection in the same block got 4.70×.</p>
+
+          <p>Which is a bit weird. I’m estimating how well each of these matrices has trained and I haven’t trained either of them yet.</p>
+
+          <figure id="fingerprint">
+            <figcaption>Seven learning rates in one block</figcaption>
+            <div class="chart-switch" role="group" aria-label="How the rates were chosen" hidden>
+              <button type="button" aria-pressed="true">Weights</button>
+              <button type="button" aria-pressed="false">Gradients</button>
+            </div>
+            <label class="block-picker" hidden>
+              <span>Block <output for="block-number">17</output> of 45</span>
+              <input id="block-number" type="range" min="1" max="45" value="17" aria-label="Transformer block" />
+            </label>
+            <div class="plot"></div>
+            <noscript><p>Initially the four square matrices in block 17 got 1.32–1.46× the base rate. The three rectangular ones got 4.36–4.70×.</p></noscript>
+            <p class="note">Second seed of the 45-block model. The two columns show the multipliers I asked for before the first update and at step 1,500. Move the slider to try another block.</p>
+          </figure>
+
+          <p>Move the slider. All my attention matrices were square and all my feed-forward matrices were rectangular. Shape alone explained 99.8% of the variation in initial multipliers at 10 blocks and 99.3% at 45. I generated 1,024 random matrices of each shape and got almost exactly the same gap in spectral scores.</p>
+
+          <p>At step 100 the numbers dropped to 82% and 59%. By step 1,500 they were back up to 93% and 95%. I ran the formula on the finished models out of curiosity. About 93% for both.</p>
+
+          <p>Now, giving the feed-forward network a different rate might be a perfectly good idea. I just happen to know where I put it.</p>
+        </div>
+
+        <h2>What if I used gradients?</h2>
+        <div class="prose" data-typeset>
+          <p>Give one copy of a model a batch of English and another a batch of Python. Even before I update anything the gradients are different. The weights are identical. My bet was that gradients would tell me where to raise the rate.</p>
+
+          <p>I ran the same formula on each weight matrix’s gradient. Incidentally, the authors <a href="https://github.com/hed-ucas/Layer-wise-Learning-Rate/blob/main/olmo/LRUnbalance.py#L453-L456">already have this in their code</a>.</p>
+
+          <p>Switch the graph to gradients and go back to block 17. Q and K now get almost 3× and V and O get about 1.1×. All four are square.</p>
+
+          <p>Gradients beat weights in all eight pairs. Take the run where they helped the most. Perplexity went from 27.15 to 26.65. I averaged the 315 gradient-based rates at each step, counting each parameter equally, and retrained with that one rate for every hidden matrix.</p>
+
+          <p>26.37.</p>
+
+          <p>I’d changed two things at once. Switching to gradients also raised the deeper model’s average multiplier at step 1,500 from 2.75 to 3.29. I replaced each rule with its own average on every seed, keeping the embedding and normalisation rates unchanged.</p>
+
+          <p>For weights I also kept one average for attention and one for feed-forward. At 45 blocks I got <strong>26.80 with 315 rates, 26.75 with two and 26.51 with one</strong>. Same average at every step. Same order on all four seeds.</p>
+
+          <p>The gradient rule beat its own average in four of eight pairs. So gradients won the original comparison. To find out if they were better at deciding <em>where</em> to raise the rate, I’d have to give both rules the same average. I never did.</p>
+
+          <details>
+            <summary>A fixed rate for attention and another for feed-forward</summary>
+            <p>I rounded the rates I’d seen in the second 10-block run to 1.5× for attention and 3.5× for feed-forward. I kept the embedding at 5× and normalisation at 1×.</p>
+            <p>Perplexity was 24.30 and 26.73. That beat AdamW’s best of four on every seed at both depths, by 0.53% and 1.09% overall. The paired standard deviations were 0.46 and 0.49 percentage points. This recipe also changes the average rate.</p>
+          </details>
+        </div>
+
+        <h2>Multiplying by three</h2>
+        <div class="prose" data-typeset>
+          <p>I quite liked the idea of getting away with one rate. How did I work out what it should be at each step?</p>
+
+          <p>I trained another copy of the model.</p>
+
+          <p>Having seen 3.29, I tried just multiplying by three. In this 3× recipe the hidden matrices peak at 0.003, the embedding at 0.005 and normalisation at 0.001.</p>
+
+          <p>On the deeper model I got 26.50. Replaying the average of the 315 weight-based rates got me 26.51. I could save myself the extra training run.</p>
+        </div>
+
+        <h2>Letting Adam go first</h2>
+        <div class="prose" data-typeset>
+          <p>I was trying to control how much a matrix changes. It took me a while to check how much it actually changes.</p>
+
+          <p>Say I have two matrices with norms of 100 and 1,000. Adam wants to change each by 1. That’s 1% of the first and 0.1% of the second. I wanted the percentages to be equal.</p>
+
+          <p>I kept the direction of each update and their combined length. Now the updates are roughly 0.14 and 1.41, so both matrices move by about 0.14%. I did this for all the hidden matrices at every step. I’ll call this <em>equal relative steps</em>.</p>
+
+          <p>With identity scaling, the trust ratio in <a href="https://arxiv.org/pdf/1904.00962#page=5">LAMB (You et al.)</a> already gives every layer the same relative step. LAMB’s schedule sets that fraction and its update includes weight decay. I chose the fraction that preserves the combined norm of Adam’s updates and applied decay separately.</p>
+
+          <details>
+            <summary>The calculation and a PyTorch example</summary>
+            <p>Let <var>D</var> be the update Adam proposes, including the learning rate and excluding decay. Let <var>W</var> be the corresponding weight matrix. I use Frobenius norms and leave out any pair with a zero norm.</p>
+            <pre><code>r = √(Σ ‖D‖² / Σ ‖W‖²)
+D_new = D × r × ‖W‖ / ‖D‖</code></pre>
+            <p>The sums run over the hidden matrices. Each gets its own scaled update. Embeddings and normalisation take ordinary AdamW steps. There’s a small PyTorch implementation in the <a href="gradient-study.zip" download>data archive</a>.</p>
+            <p><a href="https://arxiv.org/pdf/1804.04235#page=8">Shazeer and Stern’s Adafactor</a> also scales the step size by the root mean square of the parameters, with a lower bound, and clips the update’s root mean square. That can leave different relative steps. I didn’t run LAMB or Adafactor. I can’t tell you if preserving the combined norm buys me anything over LAMB.</p>
+          </details>
+
+          <p>I went back to one peak rate for <em>every</em> parameter. I gave AdamW and AdamW with relative steps the same four peaks to choose from, using the other three seeds for each choice.</p>
+
+          <p>At 45 blocks, keeping AdamW’s 0.003 and rescaling took perplexity from 27.02 to 26.25, down 2.85%. With its own choice of 0.005, rescaling got me <strong>26.08, down 3.49%</strong> from the same 27.02. Both won on all four seeds. The paired standard deviations were 0.89 and 0.33 percentage points.</p>
+
+          <p>If I’d stuck to my original 0.001, I’d have concluded that rescaling made the deeper model worse. Also on every seed.</p>
+
+          <p>At 10 blocks both methods picked 0.005. Perplexity went from 24.43 to 23.97, down 1.87% (paired SD 0.39 percentage points). That’s a weaker comparison. Both methods hit the top of my grid, as did relative steps at 45 blocks. I don’t know how much of the 1.87% would survive a sweep up to 0.007 or 0.01.</p>
+
+          <details>
+            <summary>All four peaks, before and after rescaling</summary>
+            <figure class="measurements" id="grid">
+              <figcaption>Perplexity before and after adding relative steps</figcaption>
+              <table>
+                <thead><tr><th scope="col">Peak</th><th scope="col">10 blocks</th><th scope="col">45 blocks</th></tr></thead>
+                <tbody>
+                  <tr><th scope="row">0.001</th><td>25.67 → 25.28</td><td>28.58 → 29.01</td></tr>
+                  <tr><th scope="row">0.002</th><td>24.79 → 24.32</td><td>27.29 → 26.84</td></tr>
+                  <tr><th scope="row">0.003</th><td>24.60 → 24.05</td><td>27.02 → 26.25</td></tr>
+                  <tr><th scope="row">0.005</th><td>24.43 → 23.97</td><td>27.20 → 26.08</td></tr>
+                </tbody>
+              </table>
+              <p class="note">Each arrow compares ordinary AdamW with equal relative steps at the same peak. I used the same four seeds throughout.</p>
+            </figure>
+          </details>
+
+          <p>I also tried rescaling with the 3× recipe. I’d been wondering if 200 steps were enough to try an idea.</p>
+
+          <figure id="race">
+            <figcaption>The same 3× recipe, with and without rescaling</figcaption>
+            <div class="chart-switch" role="group" aria-label="Training interval" hidden>
+              <button type="button" aria-pressed="true">Warmup</button>
+              <button type="button" aria-pressed="false">After warmup</button>
+              <button type="button" aria-pressed="false">Whole run</button>
+            </div>
+            <div class="plot"></div>
+            <p class="note">Change in perplexity on the monitoring text when I rescaled Adam’s updates. Below zero favours rescaling. Tap the graph or use the arrow keys to inspect a step.</p>
+          </figure>
+
+          <p>At step 200 I’d have thrown the idea away on all eight runs. By step 400 it was ahead on all eight. The learning rate was still going up both times.</p>
+
+          <p>At 45 blocks the 3× recipe went from 26.50 to 25.90 with rescaling. That’s 4.15% below plain AdamW’s 27.02. I got to pick 3× after seeing the data, which is why I’d use the 3.49% figure.</p>
+
+          <figure id="finish">
+            <figcaption>Final perplexity vs AdamW’s best of four</figcaption>
+            <div class="chart-switch" role="group" aria-label="Model depth for the final comparison" hidden>
+              <button type="button" aria-pressed="false">10 blocks</button>
+              <button type="button" aria-pressed="true">45 blocks</button>
+            </div>
+            <div class="plot"></div>
+            <noscript><p>With one global peak per method, relative steps reduced perplexity by 1.87% at 10 blocks and 3.49% at 45. The exploratory 3× recipe with relative steps reduced it by 2.18% and 4.15%.</p></noscript>
+            <p class="note">Every row uses the same reference at each depth, 24.43 at 10 blocks and 27.02 at 45. Each circle is a seed. The diamond gives the overall change and SD gives the spread of the paired changes in percentage points. The last two rows use the exploratory 3× recipe. Tap a circle or use the arrow keys for the scores.</p>
+          </figure>
+        </div>
+
+        <h2>A detour I took with Qwen</h2>
+        <div class="prose" data-typeset>
+          <p>I also tried letting a small LLM distribute the average rate from the gradient run. The small LLM I picked, Qwen3-0.6B-Base, was 60 times the size of the one it was training.</p>
+
+          <p>Qwen got five options and statistics averaged across blocks. It never saw the weights. I also rescaled the gradients before clipping so each hidden matrix had the same root mean square gradient.</p>
+
+          <p>At 96 checkpoints I tried all five options for the next 99 or 100 updates. First I trained Qwen to copy the winner. Then I used the extra validation loss of each option to teach it how expensive each mistake was.</p>
+
+          <p>After that it picked option 3 all 128 times, shifting some of the rate from attention to the feed-forward output. I could have replaced the call to Qwen with <code>return 3</code>.</p>
+
+          <p>When I kept option 3 and took out my gradient rescaling, perplexity on the 45-block model fell from 27.13 to 26.34.</p>
+
+          <p>The version of Qwen that just copied the winners beat the one I’d trained on costs in all eight pairs. It also beat a lookup table that only knew the step number in seven of the eight.</p>
+
+          <details>
+            <summary>The five options, the costs and all 256 decisions</summary>
+            <p>Qwen could keep rates equal, favour feed-forward, favour attention, shift some rate from the attention value projection to the feed-forward output (option 3), or do the reverse. It got depth, step, training loss, average rate and its previous choice. For each of the seven matrix types it got a gradient spectral score, current and recent gradient magnitudes and recent relative updates, averaged across blocks.</p>
+            <p>I saved 16 checkpoints on each of six short runs. All five branches got the same optimiser state and the same next batches. I subtracted the best validation loss and divided by the range of the five losses, with a floor of 0.002 on the divisor. After three passes imitating the winner I trained the adapter for six passes on the sum of each option’s cost times its probability. I tried every option. I didn’t use GRPO.</p>
+            <p>The table picked the option with the lowest average cost across the six runs at each decision. On 32 checkpoints from two other runs, imitation picked the best option 18 times, the second model 13 times and the table 13 times. In a full run the last choice at step 1,500 set the target for 6,301 updates. I’d only measured the cost of the next 100.</p>
+            <p>Both controllers and the table used the same gradient rescaling and the same schedule per seed. At 10 blocks, keeping option 3 and removing the gradient rescaling helped twice and hurt twice. The four 45-block imitation runs differed only in whether they switched to option 3 at step 100 or 200. I can’t tell how much the live feedback mattered.</p>
+            <figure id="tapes">
+              <figcaption>All 256 choices by the two Qwen models</figcaption>
+              <div class="plot"></div>
+              <p class="note">Each row is one training run. Read the 16 choices from left to right. Only two of the five options ever appeared. Each version made its last choice at step 1,500.</p>
+            </figure>
+          </details>
+        </div>
+
+        <h2>A caveat about clipping</h2>
+        <div class="prose" data-typeset>
+          <p>I clipped the global gradient norm at 1 before Adam saw it. Take the last 780 updates per seed in the 45-block comparison that gave me 3.49%. Plain AdamW went over the threshold zero times out of 3,120. With equal relative steps it happened <strong>3,055 times</strong>. The average norms before clipping were 0.26 and 1.09.</p>
+
+          <p><a href="https://arxiv.org/pdf/1412.6980#page=2">Adam keeps running averages</a> of gradients and their squares. Scaling some batches down more than others changes how much they count. I only tried a threshold of 1, so I don’t know how much the result depends on clipping.</p>
+
+          <details>
+            <summary>How often the other runs clipped</summary>
+            <p>Keeping both peaks at 0.003 gave me zero and 3,120 in that same window at 45 blocks. The separate 3× recipe gave me zero and 3,118. At 10 blocks, with both peaks at 0.005, the counts were zero and one.</p>
+            <p>Over all 31,200 updates in each arm of the main 45-block comparison, the counts were 83 and 6,343. The last tenth was unusual. I didn’t measure curvature, so I can’t infer how sharp the loss surface was from these norms.</p>
+          </details>
+        </div>
+
+        <div class="prose" data-typeset>
+          <aside class="checks" aria-labelledby="checks-title">
+            <h3 id="checks-title">What I’d check next time</h3>
+            <ul>
+              <li>Tune the base rate before trusting a per-matrix rule.</li>
+              <li>Check how well matrix shape alone predicts the rates.</li>
+              <li>Don’t judge a new learning rate rule during warmup.</li>
+            </ul>
+          </aside>
+        </div>
+
+        <h2 id="conclusion">So, do I need 315 learning rates?</h2>
+        <div class="prose" data-typeset>
+          <p>I could get most of the gain from the paper’s rule just by raising the average learning rate. My bet on gradients is still open because I let them raise the average again.</p>
+
+          <p>After the second round of training, Qwen had learnt to <code>return 3</code>. Equal relative steps won at both depths, though the winning rate in both sweeps was the highest I tried and I never varied the clipping threshold.</p>
+
+          <p>I did end up calculating 315 different multipliers. I got each one from the size of the matrix and the update Adam was about to make.</p>
+
+          <p>Now, suppose I take the multipliers for all the key matrices and shuffle them between blocks. I do the same for the other six matrix types. Then I scale all the updates by the same amount to restore their combined length.</p>
+
+          <p>Does it matter if the key matrix in block 17 gets the rate I calculated for the one in block 32?</p>
+        </div>
+
+        <div class="prose notes" data-typeset>
+          <details>
+            <summary>Data, training recipe, limits and who did what</summary>
+            <p>I came up with the questions and reviewed the results and the drafts. Codex wrote the experiment code, ran the jobs, checked the numbers and helped write the post and make the graphs.</p>
+            <p>I used the same four practice partitions at both depths. Each seed changes both initial weights and text. The groups of three seeds used to pick the peak overlap, so the paired standard deviation describes the spread I saw. There are only two architectures. Changing depth also changed width, head count, embedding share and initialisation.</p>
+            <p>Each model trained on 255,590,400 next-token targets from FineWeb-Edu and CodeParrot Clean. I used an 8,192-token vocabulary, a tied embedding, rotary positions and pre-RMSNorm. AdamW ran for 7,800 updates of 64 × 512 tokens with 780 warmup steps, cosine decay to a tenth of peak, gradient clipping at norm 1 and weight decay of 0.1. Changing the rate also changes how much the weights decay.</p>
+            <p>For the spectral rules I used a Hill estimate on the upper half of the squared singular values. I mapped the scores linearly to 1–5× and smoothed changes over 50 updates. I measured gradients on the current batch before clipping. To measure how much of the variation shape explains, I fitted one mean per shape and calculated R² across matrices, counting each once. In these models shape and function coincide. I measured the final spectra on saved weights after training.</p>
+            <p>I monitored each run on 262,144 targets. For the reported scores I averaged the final cross entropies on two separate 2,048,000-token samples per seed and then over four seeds. Perplexity is the exponential of that mean. I calculated changes from unrounded losses and the sample standard deviation from the four individual percentage changes. The scoring text is separate from training and monitoring, but I’ve used the practice data before. The 50M-token test set stayed closed.</p>
+            <p>There are 200 complete runs across 25 methods. Three additional runs from a discontinued blend are in a separate file and excluded from the comparisons. I added controls as I went. These comparisons measure prediction quality after the same number of tokens. Replaying another run’s schedule costs an extra training run.</p>
+          </details>
+          <div class="download">
+            <a href="gradients-vs-weights.csv" download>Final scores (CSV)</a>
+            <a href="matrix-multipliers.csv" download>Matrix multipliers (CSV)</a>
+            <a href="gradient-study.zip" download>Data, calculations and PyTorch code (ZIP)</a>
+          </div>
+        </div>
+      </article>
+
+      <script src="rates-data.js"></script>
+      <script src="gradients-vs-weights.js"></script>
+
+      <div class="back" data-write>
+        <a href="../blog.html">back to all posts</a>
+      </div>
+
+      <footer class="footer">
+        <svg id="walk" aria-hidden="true"></svg>
+        <p>~ vadim kirilin ~</p>
+      </footer>
+
+    </main>
+  </div>
+</body>
+</html>

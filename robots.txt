@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://quovadim.github.io/sitemap.xml

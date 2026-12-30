@@ -6,6 +6,7 @@
 //   data-mark="box"     hand-drawn box around an element
 //   data-mark="under"   hand-drawn underline
 //   data-mark="ring"    loop around an element
+//   data-typeset        leave long passages and figures in ordinary type
 (function () {
   const root = document.documentElement;
   root.classList.add("js");
@@ -75,7 +76,7 @@
   function handwriteAll(el) {
     const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, {
       acceptNode: (n) =>
-        n.parentElement.closest("pre, code, script, style, svg, .sr, .l")
+        n.parentElement.closest("pre, code, script, style, svg, .sr, .l, [data-typeset]")
           ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT,
     });
     const nodes = [];
@@ -573,7 +574,7 @@
     addEventListener("keydown", finishAll);
     document.addEventListener("click", (e) => {
       const a = e.target.closest("a");
-      if (e.target.closest("button")) return;
+      if (e.target.closest("button, [data-typeset] .plot, [data-typeset] summary")) return;
       finishAll();
       if (e.detail && !a) splat(e.pageX, e.pageY, 9 + Math.random() * 17, true);
       if (!a || leaving || e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;

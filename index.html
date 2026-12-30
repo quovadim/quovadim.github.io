@@ -3,7 +3,71 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Vadim Kirilin</title>
+  <title>Vadim Kirilin — Machine Learning Engineer at Meta</title>
+  <meta name="author" content="Vadim Kirilin" />
+  <meta name="description" content="I’m Vadim Kirilin, a senior machine learning engineer at Meta in London. I work on ads integrity and write about training small language models." />
+  <link rel="canonical" href="https://quovadim.github.io/" />
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <link rel="alternate" type="application/rss+xml" title="Quo Vadim? — Vadim Kirilin" href="feed.xml" />
+  <meta property="og:site_name" content="Quo Vadim?" />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://quovadim.github.io/" />
+  <meta property="og:title" content="Vadim Kirilin — Machine Learning Engineer at Meta" />
+  <meta property="og:description" content="I’m Vadim Kirilin, a senior machine learning engineer at Meta in London. I work on ads integrity and write about training small language models." />
+  <meta property="og:image" content="https://quovadim.github.io/quovadim-preview.png" />
+  <meta property="og:image:type" content="image/png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Quo Vadim? Vadim Kirilin, senior machine learning engineer at Meta in London." />
+  <meta name="twitter:card" content="summary_large_image" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebSite",
+        "@id": "https://quovadim.github.io/#website",
+        "url": "https://quovadim.github.io/",
+        "name": "Quo Vadim?",
+        "alternateName": "Vadim Kirilin",
+        "inLanguage": "en",
+        "author": {
+          "@id": "https://quovadim.github.io/#vadim"
+        }
+      },
+      {
+        "@type": "ProfilePage",
+        "@id": "https://quovadim.github.io/#profile",
+        "url": "https://quovadim.github.io/",
+        "name": "Vadim Kirilin — Machine Learning Engineer at Meta",
+        "description": "I’m Vadim Kirilin, a senior machine learning engineer at Meta in London. I work on ads integrity and write about training small language models.",
+        "isPartOf": {
+          "@id": "https://quovadim.github.io/#website"
+        },
+        "mainEntity": {
+          "@type": "Person",
+          "@id": "https://quovadim.github.io/#vadim",
+          "name": "Vadim Kirilin",
+          "url": "https://quovadim.github.io/",
+          "alternateName": "quovadim",
+          "jobTitle": "Senior Machine Learning Engineer",
+          "worksFor": {
+            "@type": "Organization",
+            "name": "Meta"
+          },
+          "workLocation": {
+            "@type": "City",
+            "name": "London, UK"
+          },
+          "sameAs": [
+            "https://github.com/quovadim",
+            "https://www.linkedin.com/in/vadim-kirilin/"
+          ]
+        }
+      }
+    ]
+  }
+  </script>
   <!-- Google tag (gtag.js) -->
   <script async src="https://www.googletagmanager.com/gtag/js?id=G-C1SEEMV9F4"></script>
   <script>
@@ -30,20 +94,21 @@
     <main id="page">
 
       <header class="masthead" data-write>
-        <h1>Quo Vadim?</h1>
+        <p class="wordmark">Quo Vadim?</p>
         <svg class="flourish" viewBox="0 0 860 175" aria-hidden="true"></svg>
         <div class="whoami" data-mark="box">
-          <strong>Vadim Kirilin</strong><br/>
+          <h1 id="vadim">Vadim Kirilin</h1>
           Senior MLE @ Meta<br/>
           London, UK
         </div>
       </header>
 
       <nav class="nav" data-write>
-        <a href="index.html" data-mark="ring" aria-current="page">home</a>
+        <a href="/" data-mark="ring" aria-current="page">home</a>
         <a href="blog.html">blog</a>
         <a href="mailto:wvadim@gmail.com">email</a>
-        <a href="https://linkedin.com/in/vadim-kirilin" target="_blank" rel="noopener">linkedin</a>
+        <a href="https://www.linkedin.com/in/vadim-kirilin/" target="_blank" rel="me noopener">linkedin</a>
+        <a href="https://github.com/quovadim" target="_blank" rel="me noopener">github</a>
       </nav>
 
       <section class="section" data-write>
@@ -58,7 +123,7 @@ safe without sacrificing efficiency.</p>
       <section class="section" data-write>
         <h2><span data-mark="under">Current role</span></h2>
         <div class="section-body">
-          <span class="role"><strong>Meta</strong> — Senior MLE, Ads Integrity</span><br/>
+          <span class="role"><strong>Meta</strong> — Senior Machine Learning Engineer, Ads Integrity</span><br/>
           <span class="small">Nov 2024 – Present &nbsp;·&nbsp; London, UK</span>
           <p>Ranking and auction mechanism design for ads integrity. Balancing violation
 prevalence reduction against revenue efficiency.</p>
@@ -82,7 +147,13 @@ prevalence reduction against revenue efficiency.</p>
       <section class="section" data-write>
         <h2><span data-mark="under">Blog</span></h2>
         <div class="section-body">
-          <ul class="list post-list" id="post-list"></ul>
+          <ul class="list post-list" id="post-list" data-limit="3">
+            <li>
+              <time class="small" datetime="2026-12-30">2026-12-30</time><br/>
+              <a href="blog/gradients-vs-weights.html">Do I need 315 learning rates?</a>
+              <p class="small excerpt">I gave a small Transformer 315 learning rates. Then I replaced them with their average and got a better model.</p>
+            </li>
+          </ul>
           <p><a href="blog.html">all posts</a></p>
         </div>
       </section>
@@ -98,14 +169,5 @@ prevalence reduction against revenue efficiency.</p>
   </div>
 
   <script src="posts.js"></script>
-  <script>
-    // Show only the 3 most recent posts on the homepage
-    const list = document.getElementById("post-list");
-    POSTS.slice(0, 3).forEach(({ date, title, slug }) => {
-      const li = document.createElement("li");
-      li.innerHTML = `<span class="small">${date}</span><br/><a href="blog/${slug}.html">${title}</a>`;
-      list.appendChild(li);
-    });
-  </script>
 </body>
 </html>

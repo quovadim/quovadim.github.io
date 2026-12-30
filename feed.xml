@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>Quo Vadim? — Vadim Kirilin</title>
+    <link>https://quovadim.github.io/blog.html</link>
+    <atom:link href="https://quovadim.github.io/feed.xml" rel="self" type="application/rss+xml" />
+    <description>Vadim Kirilin’s notes on machine learning and training language models.</description>
+    <language>en</language>
+    <item>
+      <title>Do I need 315 learning rates?</title>
+      <link>https://quovadim.github.io/blog/gradients-vs-weights.html</link>
+      <guid>https://quovadim.github.io/blog/gradients-vs-weights.html</guid>
+      <pubDate>Wed, 30 Dec 2026 00:00:00 GMT</pubDate>
+      <description>I gave a small Transformer 315 learning rates. Then I replaced them with their average and got a better model.</description>
+    </item>
+  </channel>
+</rss>

@@ -3,7 +3,44 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Blog — Vadim Kirilin</title>
+  <title>Machine learning blog — Vadim Kirilin</title>
+  <meta name="author" content="Vadim Kirilin" />
+  <meta name="description" content="Vadim Kirilin’s machine learning experiments, with training curves, code and results for small language models." />
+  <link rel="canonical" href="https://quovadim.github.io/blog.html" />
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <link rel="alternate" type="application/rss+xml" title="Quo Vadim? — Vadim Kirilin" href="feed.xml" />
+  <link rel="author" href="https://quovadim.github.io/" />
+  <meta property="og:site_name" content="Quo Vadim?" />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://quovadim.github.io/blog.html" />
+  <meta property="og:title" content="Machine learning blog — Vadim Kirilin" />
+  <meta property="og:description" content="Vadim Kirilin’s machine learning experiments, with training curves, code and results for small language models." />
+  <meta property="og:image" content="https://quovadim.github.io/quovadim-preview.png" />
+  <meta property="og:image:type" content="image/png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Quo Vadim? Vadim Kirilin, senior machine learning engineer at Meta in London." />
+  <meta name="twitter:card" content="summary_large_image" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Blog",
+    "@id": "https://quovadim.github.io/blog.html#blog",
+    "url": "https://quovadim.github.io/blog.html",
+    "name": "Vadim Kirilin’s blog",
+    "description": "Vadim Kirilin’s machine learning experiments, with training curves, code and results for small language models.",
+    "author": {
+      "@type": "Person",
+      "@id": "https://quovadim.github.io/#vadim",
+      "name": "Vadim Kirilin",
+      "url": "https://quovadim.github.io/"
+    },
+    "isPartOf": {
+      "@id": "https://quovadim.github.io/#website"
+    },
+    "inLanguage": "en"
+  }
+  </script>
   <!-- Google tag (gtag.js) -->
   <script async src="https://www.googletagmanager.com/gtag/js?id=G-C1SEEMV9F4"></script>
   <script>
@@ -30,21 +67,29 @@
     <main id="page">
 
       <header class="masthead" data-write>
-        <h1>Quo Vadim?</h1>
+        <p class="wordmark">Quo Vadim?</p>
         <svg class="flourish" viewBox="0 0 860 175" aria-hidden="true"></svg>
       </header>
 
       <nav class="nav" data-write>
-        <a href="index.html">home</a>
+        <a href="/">home</a>
         <a href="blog.html" data-mark="ring" aria-current="page">blog</a>
         <a href="mailto:wvadim@gmail.com">email</a>
-        <a href="https://linkedin.com/in/vadim-kirilin" target="_blank" rel="noopener">linkedin</a>
+        <a href="https://www.linkedin.com/in/vadim-kirilin/" target="_blank" rel="me noopener">linkedin</a>
+        <a href="https://github.com/quovadim" target="_blank" rel="me noopener">github</a>
       </nav>
 
       <section class="section" data-write>
-        <h2><span data-mark="under">All posts</span></h2>
+        <h1><span data-mark="under">Vadim Kirilin’s blog</span></h1>
         <div class="section-body">
-          <ul class="list post-list" id="post-list"></ul>
+          <ul class="list post-list" id="post-list">
+            <li>
+              <time class="small" datetime="2026-12-30">2026-12-30</time><br/>
+              <a href="blog/gradients-vs-weights.html">Do I need 315 learning rates?</a>
+              <p class="small excerpt">I gave a small Transformer 315 learning rates. Then I replaced them with their average and got a better model.</p>
+            </li>
+          </ul>
+          <p><a href="feed.xml">RSS feed</a></p>
         </div>
       </section>
 
@@ -57,13 +102,5 @@
   </div>
 
   <script src="posts.js"></script>
-  <script>
-    const list = document.getElementById("post-list");
-    POSTS.forEach(({ date, title, slug }) => {
-      const li = document.createElement("li");
-      li.innerHTML = `<span class="small">${date}</span><br/><a href="blog/${slug}.html">${title}</a>`;
-      list.appendChild(li);
-    });
-  </script>
 </body>
 </html>
